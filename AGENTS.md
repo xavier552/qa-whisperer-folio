@@ -1,0 +1,1 @@
+- Keep QA category showcases in one shared route backed by static project data, so verified repository details and navigation stay consistent across categories.
