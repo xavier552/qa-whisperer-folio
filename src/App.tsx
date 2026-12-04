@@ -11,6 +11,7 @@ import AllProjects from "./pages/AllProjects";
 import AboutPage from "./pages/AboutPage";
 import ExperiencePage from "./pages/ExperiencePage";
 import TestedApps from "./pages/TestedApps";
+import ProjectShowcasePage from "./pages/ProjectShowcasePage";
 import ClickSpark from "./components/ClickSpark";
 import GlobalBackground from "./components/GlobalBackground";
 
@@ -31,6 +32,7 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/play" element={<GameHub />} />
+              <Route path="/projects/:category" element={<ProjectShowcasePage />} />
               <Route path="/projects" element={<AllProjects />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/experience" element={<ExperiencePage />} />

@@ -3,8 +3,19 @@ import { Github, ExternalLink, TestTube, Bug, Wifi, BarChart3, Database, LayoutG
 import SubPageHeader from "@/components/SubPageHeader";
 import FadeInUp from "@/components/FadeInUp";
 import { motion } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
+import { getProjectShowcasePath, type ProjectShowcaseKey } from "@/data/projectShowcases";
 
-const breakProjects = [
+type ProjectItem = {
+  title: string;
+  description: string;
+  tech: string[];
+  github: string;
+  icon: typeof TestTube;
+  category?: ProjectShowcaseKey;
+};
+
+const breakProjects: ProjectItem[] = [
   {
     title: "Manual Testing World",
     description:
@@ -16,14 +27,15 @@ const breakProjects = [
   {
     title: "Automation Testing World",
     description:
-      "Automated web interactions using Selenium + TestNG. Implemented Page Object Model (POM) framework. Automated forms, alerts, buttons & iframe navigation.",
-    tech: ["Selenium WebDriver", "TestNG", "Maven", "Cucumber (BDD)", "POM", "Java"],
+      "Designed, developed, and executed automated test scripts to validate application functionality and improve software reliability. Implemented automated regression testing to identify defects, verify critical user journeys, and ensure consistent application behavior. Focused on building maintainable automation solutions to improve test coverage and reduce repetitive manual testing efforts.",
+    tech: ["Selenium WebDriver", "TestNG", "Maven", "Page Object Model", "Java"],
     github: "#",
     icon: Bug,
+    category: "automation",
   },
 ];
 
-const thinkProjects = [
+const thinkProjects: ProjectItem[] = [
   {
     title: "API Testing",
     description:
@@ -31,22 +43,25 @@ const thinkProjects = [
     tech: ["Postman", "REST API", "JSON", "Status Codes", "Collections", "Newman"],
     github: "https://github.com/xavier552/POSTMAN_REST-APIs",
     icon: Wifi,
+    category: "api",
   },
   {
-    title: "Performance Testing (JMeter)",
+    title: "Performance Testing",
     description:
-      "Conducted load, stress, and endurance testing using Apache JMeter. Created test plans with thread groups, assertions, and listeners to measure response times, throughput, and system bottlenecks.",
-    tech: ["Apache JMeter", "Load Testing", "Stress Testing", "Thread Groups", "Assertions"],
+      "A dedicated place for performance-testing work. Public project details and verified results are coming soon.",
+    tech: ["Performance Testing"],
     github: "#",
     icon: BarChart3,
+    category: "performance",
   },
   {
     title: "SQL Testing",
     description:
-      "Performed database validation using SQL queries. Verified data integrity, CRUD operations, joins, and stored procedures. Ensured backend data consistency with frontend displays.",
-    tech: ["SQL", "MySQL", "Data Validation", "CRUD", "Joins", "Stored Procedures"],
+      "SQL practice covering query basics, joins, aggregations, subqueries, and DDL/DML operations. Dedicated database-validation scenarios and pass/fail results are not documented in the repository.",
+    tech: ["SQL", "T-SQL", "Relational Queries", "Joins", "Aggregations"],
     github: "https://github.com/xavier552/Sql_Full_query-",
     icon: Database,
+    category: "sql",
   },
 ];
 
@@ -58,6 +73,16 @@ interface ProjectCardProps {
 
 const ProjectCard = ({ project, index, view }: ProjectCardProps) => {
   const Icon = project.icon;
+  const navigate = useNavigate();
+  const openCategory = () => {
+    if (project.category) navigate(getProjectShowcasePath(project.category));
+  };
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (project.category && event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      openCategory();
+    }
+  };
 
   if (view === "list") {
     return (
@@ -65,7 +90,12 @@ const ProjectCard = ({ project, index, view }: ProjectCardProps) => {
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ delay: 0.05 + index * 0.05 }}
-        className="bg-card border border-border rounded-lg p-5 hover:border-neon/40 transition-all group flex items-start gap-5"
+        className={`bg-card border border-border rounded-lg p-5 hover:border-neon/40 transition-all group flex items-start gap-5 ${project.category ? "cursor-pointer" : ""}`}
+        role={project.category ? "link" : undefined}
+        tabIndex={project.category ? 0 : undefined}
+        aria-label={project.category ? `View ${project.title} projects` : undefined}
+        onClick={openCategory}
+        onKeyDown={handleKeyDown}
       >
         <div className="shrink-0 mt-1"><Icon className="text-neon" size={24} /></div>
         <div className="flex-1 min-w-0">
@@ -77,13 +107,16 @@ const ProjectCard = ({ project, index, view }: ProjectCardProps) => {
             ))}
           </div>
         </div>
-        <div className="shrink-0">
-          {project.github !== "#" ? (
-            <a href={project.github} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-neon transition-colors">
+        <div className="shrink-0 flex items-center gap-4">
+          {project.category && (
+            <Link to={getProjectShowcasePath(project.category)} onClick={(event) => event.stopPropagation()} className="text-xs font-medium text-neon hover:opacity-80">
+              View Works
+            </Link>
+          )}
+          {project.github !== "#" && (
+            <a href={project.github} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} aria-label={`Open ${project.title} GitHub repository`} className="text-muted-foreground hover:text-neon transition-colors">
               <Github size={18} />
             </a>
-          ) : (
-            <span className="text-muted-foreground"><ExternalLink size={18} /></span>
           )}
         </div>
       </motion.div>
@@ -95,7 +128,12 @@ const ProjectCard = ({ project, index, view }: ProjectCardProps) => {
       initial={{ opacity: 0, y: 30 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.1 + index * 0.1 }}
-      className="bg-card border border-border rounded-lg p-6 hover:border-neon/40 transition-all group hover:-translate-y-1 duration-300 flex flex-col"
+      className={`bg-card border border-border rounded-lg p-6 hover:border-neon/40 transition-all group hover:-translate-y-1 duration-300 flex flex-col ${project.category ? "cursor-pointer" : ""}`}
+      role={project.category ? "link" : undefined}
+      tabIndex={project.category ? 0 : undefined}
+      aria-label={project.category ? `View ${project.title} projects` : undefined}
+      onClick={openCategory}
+      onKeyDown={handleKeyDown}
     >
       <div className="mb-4"><Icon className="text-neon" size={28} /></div>
       <h3 className="text-lg font-semibold mb-2 group-hover:text-neon transition-colors">{project.title}</h3>
@@ -105,11 +143,23 @@ const ProjectCard = ({ project, index, view }: ProjectCardProps) => {
           <span key={t} className="text-xs font-mono text-muted-foreground">{t}</span>
         ))}
       </div>
+      <div className="flex flex-wrap items-center gap-4">
+      {project.category && (
+        <Link
+          to={getProjectShowcasePath(project.category)}
+          onClick={(event) => event.stopPropagation()}
+          className="inline-flex items-center gap-2 text-neon hover:opacity-80 transition-opacity text-sm font-medium w-fit"
+        >
+          <ExternalLink size={16} />
+          <span>View Works</span>
+        </Link>
+      )}
       {project.github !== "#" ? (
         <a
           href={project.github}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={(event) => event.stopPropagation()}
           className="inline-flex items-center gap-2 text-muted-foreground hover:text-neon transition-colors text-sm font-medium group/link w-fit"
         >
           <Github size={16} className="transition-transform group-hover/link:scale-110" />
@@ -119,10 +169,10 @@ const ProjectCard = ({ project, index, view }: ProjectCardProps) => {
         </a>
       ) : (
         <span className="inline-flex items-center gap-2 text-muted-foreground text-sm font-medium w-fit">
-          <ExternalLink size={16} />
-          <span>Coming Soon</span>
+          <span>{project.category ? "Coming Soon" : "Repository link coming soon"}</span>
         </span>
       )}
+      </div>
     </motion.div>
   );
 };

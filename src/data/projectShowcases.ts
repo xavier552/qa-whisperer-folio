@@ -1,5 +1,8 @@
 export type ProjectShowcaseKey = "automation" | "api" | "performance" | "sql";
 
+export const getProjectShowcasePath = (category: ProjectShowcaseKey): string =>
+  `/projects/${category}`;
+
 export type ShowcaseProjectSection = {
   title: string;
   items: string[];

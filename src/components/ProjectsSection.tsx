@@ -2,6 +2,7 @@ import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
 import { Github, TestTube, Bug, ArrowRight } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { getProjectShowcasePath } from "@/data/projectShowcases";
 
 const projects = [
   {
@@ -11,14 +12,15 @@ const projects = [
     tech: ["Manual Testing", "Test Cases", "Exploratory Testing"],
     github: "https://github.com/xavier552/Manual_Test_Practice",
     icon: TestTube,
+    category: undefined,
   },
   {
     title: "Automation Testing World",
     description:
-      "Automated web interactions using Selenium + TestNG. Implemented POM framework with Cucumber BDD.",
+      "Designed, developed, and executed automated test scripts to validate application functionality and improve software reliability. Implemented automated regression testing to identify defects, verify critical user journeys, and ensure consistent application behavior. Focused on building maintainable automation solutions to improve test coverage and reduce repetitive manual testing efforts.",
     tech: ["Selenium WebDriver", "TestNG", "Maven", "POM"],
-    github: "#",
     icon: Bug,
+    category: "automation" as const,
   },
 ];
 
@@ -73,12 +75,22 @@ const ProjectsSection = () => {
           {projects.map((project, i) => {
             const Icon = project.icon;
             return (
-              <motion.div
+              <motion.article
                 key={project.title}
                 initial={{ opacity: 0, y: 30 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                 transition={{ delay: 0.2 + i * 0.1 }}
-                className="bg-card border border-border rounded-lg p-6 hover:border-neon/40 transition-all group hover:-translate-y-1 duration-300 flex flex-col"
+                className={`bg-card border border-border rounded-lg p-6 hover:border-neon/40 transition-all group hover:-translate-y-1 duration-300 flex flex-col ${project.category ? "cursor-pointer" : ""}`}
+                role={project.category ? "link" : undefined}
+                tabIndex={project.category ? 0 : undefined}
+                aria-label={project.category ? `View ${project.title} projects` : undefined}
+                onClick={project.category ? () => navigate(getProjectShowcasePath(project.category)) : undefined}
+                onKeyDown={project.category ? (event) => {
+                  if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault();
+                    navigate(getProjectShowcasePath(project.category));
+                  }
+                } : undefined}
               >
                 <div className="mb-4">
                   <Icon className="text-neon" size={24} />
@@ -99,16 +111,31 @@ const ProjectsSection = () => {
                   ))}
                 </div>
 
-                <a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-muted-foreground hover:text-neon transition-colors text-sm font-medium group/link w-fit"
-                >
-                  <Github size={16} className="transition-transform group-hover/link:scale-110" />
-                  <WaveText text="View More" />
-                </a>
-              </motion.div>
+                {project.category ? (
+                  <a
+                    href={getProjectShowcasePath(project.category)}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      navigate(getProjectShowcasePath(project.category));
+                    }}
+                    className="inline-flex items-center gap-2 text-muted-foreground hover:text-neon transition-colors text-sm font-medium group/link w-fit"
+                  >
+                    <ArrowRight size={16} className="transition-transform group-hover/link:translate-x-1" />
+                    <WaveText text="View Works" />
+                  </a>
+                ) : (
+                  <a
+                    href="https://github.com/xavier552/Manual_Test_Practice"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-muted-foreground hover:text-neon transition-colors text-sm font-medium group/link w-fit"
+                  >
+                    <Github size={16} className="transition-transform group-hover/link:scale-110" />
+                    <WaveText text="View More" />
+                  </a>
+                )}
+              </motion.article>
             );
           })}
         </div>
