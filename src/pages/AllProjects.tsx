@@ -175,7 +175,7 @@ const ProjectCard = ({ project, index, view }: ProjectCardProps) => {
         <span className="inline-flex items-center gap-2 text-muted-foreground text-sm font-medium w-fit">
           <span>Repository link coming soon</span>
         </span>
-      )}
+      ) : null}
       </div>
     </motion.div>
   );
