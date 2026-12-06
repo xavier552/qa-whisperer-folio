@@ -167,9 +167,13 @@ const ProjectCard = ({ project, index, view }: ProjectCardProps) => {
             View on GitHub
           </span>
         </a>
-      ) : (
+      ) : project.category === "performance" ? (
         <span className="inline-flex items-center gap-2 text-muted-foreground text-sm font-medium w-fit">
-          <span>{project.category ? "Coming Soon" : "Repository link coming soon"}</span>
+          <span>Coming Soon</span>
+        </span>
+      ) : !project.category ? (
+        <span className="inline-flex items-center gap-2 text-muted-foreground text-sm font-medium w-fit">
+          <span>Repository link coming soon</span>
         </span>
       )}
       </div>
